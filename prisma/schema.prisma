@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+}
+
+model admin {
+  AdminID      Int       @id @default(autoincrement()) @map("adminid")
+  RoleID       Int @map("roleid")
+  AdminName    String @map("adminname")
+  EmailAddress String    @unique @map("emailaddress")
+  Password     String @map("password")
+  MobileNo     String? @map("mobileno")
+  Description  String? @map("description")
+  IsActive     Boolean?  @default(true) @map("isactive")
+  Created      DateTime? @default(now()) @map("created")
+  Modified     DateTime? @default(now()) @map("modified")
+  role         role      @relation(fields: [RoleID], references: [RoleID])
+
+  @@index([RoleID])
+}
+
+model role {
+  RoleID      Int       @id @default(autoincrement()) @map("roleid")
+  RoleName    String    @unique @map("rolename")
+  Description String? @map("description")
+  admin       admin[]
+  staff       staff[]
+  student     student[]
+}
+
+model staff {
+  StaffID       Int             @id @default(autoincrement()) @map("staffid")
+  RoleID        Int @map("roleid")
+  StaffName     String @map("staffname")
+  MobileNo      String? @map("mobileno")
+  EmailAddress  String?         @unique @map("emailaddress")
+  Password      String @map("password")
+  Description   String? @map("description")
+  Created       DateTime?       @default(now()) @map("created")
+  Modified      DateTime?       @default(now()) @map("modified")
+  role          role            @relation(fields: [RoleID], references: [RoleID])
+  studentmentor studentmentor[]
+
+  @@index([RoleID])
+}
+
+model student {
+  StudentID     Int             @id @default(autoincrement()) @map("studentid")
+  RoleID        Int @map("roleid")
+  StudentName   String @map("studentname")
+  EnrollmentNo  String          @unique @map("enrollmentno")
+  Password      String @map("password")
+  MobileNo      String? @map("mobileno")
+  EmailAddress  String?         @unique @map("emailaddress")
+  Description   String? @map("description")
+  Created       DateTime?       @default(now()) @map("created")
+  Modified      DateTime?       @default(now()) @map("modified")
+  feedback      feedback[]
+  role          role            @relation(fields: [RoleID], references: [RoleID])
+  studentmentor studentmentor[]
+
+  @@index([RoleID])
+}
+
+model studentmentor {
+  StudentMentorID  Int                @id @default(autoincrement()) @map("studentmentorid")
+  StudentID        Int @map("studentid")
+  StaffID          Int @map("staffid")
+  FromDate         DateTime @map("fromdate")
+  ToDate           DateTime? @map("todate")
+  Description      String? @map("description")
+  Created          DateTime?          @default(now()) @map("created")
+  Modified         DateTime?          @default(now()) @map("modified")
+  student          student            @relation(fields: [StudentID], references: [StudentID])
+  staff            staff              @relation(fields: [StaffID], references: [StaffID])
+  studentmentoring studentmentoring[]
+
+  @@index([StudentID])
+  @@index([StaffID])
+}
+
+model studentmentoring {
+  StudentMentoringID     Int                                @id @default(autoincrement()) @map("studentmentoringid")
+  StudentMentorID        Int @map("studentmentorid")
+  DateOfMentoring        DateTime? @map("dateofmentoring")
+  ScheduledMeetingDate   DateTime? @map("scheduledmeetingdate")
+  NextMentoringDate      DateTime? @map("nextmentoringdate")
+  IssuesDiscussed        String? @map("issuesdiscussed")
+  MentoringMeetingAgenda String? @map("mentoringmeetingagenda")
+  AttendanceStatus       String?                            @map("attendancestatus")
+  AbsentRemarks          String? @map("absentremarks")
+  IsParentPresent        Boolean?                           @default(false) @map("isparentpresent")
+  ParentName             String? @map("parentname")
+  ParentMobileNo         String? @map("parentmobileno")
+  StudentsOpinion        String? @map("studentsopinion")
+  ParentsOpinion         String? @map("parentsopinion")
+  StaffOpinion           String? @map("staffopinion")
+  StressLevel            String?                            @map("stresslevel")
+  LearnerType            String?                            @map("learnertype")
+  MentoringDocument      String? @map("mentoringdocument")
+  Created                DateTime?                          @default(now()) @map("created")
+  Modified               DateTime?                          @default(now()) @map("modified")
+  studentmentor          studentmentor                      @relation(fields: [StudentMentorID], references: [StudentMentorID])
+
+  @@index([StudentMentorID])
+}
+
+model feedback {
+  FeedbackID  Int       @id @default(autoincrement()) @map("feedbackid")
+  StudentID   Int? @map("studentid")
+  Rating      Int @map("rating")
+  Comments    String? @map("comments")
+  IsAnonymous Boolean?  @default(false) @map("isanonymous")
+  Created     DateTime? @default(now()) @map("created")
+  student     student?  @relation(fields: [StudentID], references: [StudentID])
+
+  @@index([StudentID])
+}
+
